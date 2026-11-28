@@ -38,6 +38,8 @@ The project trains Ultralytics YOLO **OBB** (oriented bounding box) detectors on
 - `yolov8{n,s,m}-obb.pt`: official DOTA-pretrained starting points used by `queue.txt`.
 - `yolo11{n,s,m}-obb.pt`: official YOLO11 OBB starting points.
 - `fair1m5_full_yolo11s-obb.pt` (best) and `fair1m5_full_yolo11n-obb.pt` (fastest): trained earlier on an RTX 5080, with a different converter and no tiling, on the full 16,488-image FAIR1M 1.0 at `imgsz=1024`. On their own val split they scored mAP50-95 0.816 and 0.789. The scores aren't comparable with runs in `runs/`, because the val sets differ. History is in `/Users/chunkang/Developer/YOLO/訓練報告.md`.
+  - **Data leakage:** FAIR1M 1.0 contains this repo's 1,732 images (same file names, same annotations). 161 of the 173 source images behind `datasets/processed/fair1m5` val were in these models' **training** set, so scoring them on that val set is inflated. Score them only on images whose source isn't in `/Users/chunkang/Developer/YOLO/datasets/FAIR1M_full_5cls/labels/train/`. Tile names are `<source>_<x>_<y>.jpg`.
+  - On the 12 val images no model had seen (2026-11-28, remapped labels, ~600 objects), the scores in mAP50 / mAP50-95 were: YOLO11s 0.690 / 0.563 and YOLO11n 0.707 / 0.574, against this repo's m640 0.841 / 0.608 and s1024 0.799 / 0.619. That sample is too small to be conclusive (court has 3 objects, road 6), but these weights are not better than the repo's own runs.
 - `scripts/predict_samples.py <weights> <out_name> [n] [--src DIR]` draws predictions for any of these on evenly spaced val images, writing to `runs/predict/<out_name>/`.
 
 ## Git
